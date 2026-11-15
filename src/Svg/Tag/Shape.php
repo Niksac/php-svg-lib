@@ -60,7 +60,12 @@ class Shape extends AbstractTag
                 }
             }
 
-            $fill   = is_array($style->fill) || $paints["fill"];
+            // Shapes without an interior, like lines, are never filled
+            if (!$this->isFillable()) {
+                $paints["fill"] = null;
+            }
+
+            $fill   = $this->isFillable() && (is_array($style->fill) || $paints["fill"]);
             $stroke = is_array($style->stroke) || $paints["stroke"];
 
             if ($paints["fill"]) {
@@ -251,5 +256,13 @@ class Shape extends AbstractTag
             $m1[4] * $m2[0] + $m1[5] * $m2[2] + $m2[4],
             $m1[4] * $m2[1] + $m1[5] * $m2[3] + $m2[5]
         );
+    }
+
+    /**
+     * Whether the shape has an interior that the fill applies to.
+     */
+    protected function isFillable(): bool
+    {
+        return true;
     }
 } 
