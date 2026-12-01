@@ -506,6 +506,20 @@ class SurfaceCpdf implements SurfaceInterface
         return $gradient ? $gradient["color"] : null;
     }
 
+    /**
+     * @param string|null $dashArray The value of `stroke-dasharray`
+     *
+     * @return string[]|null The dash pattern, or null for a solid line
+     */
+    private function getDashArray($dashArray)
+    {
+        if (!$dashArray || strtolower(trim($dashArray)) === "none") {
+            return null;
+        }
+
+        return preg_split('/\s*,\s*/', $dashArray);
+    }
+
     public function setStyle(Style $style)
     {
         if (self::DEBUG) echo __FUNCTION__ . "\n";
@@ -547,10 +561,7 @@ class SurfaceCpdf implements SurfaceInterface
             }
         }
 
-        $dashArray = null;
-        if ($style->strokeDasharray && strtolower(trim($style->strokeDasharray)) !== "none") {
-            $dashArray = preg_split('/\s*,\s*/', $style->strokeDasharray);
-        }
+        $dashArray = $this->getDashArray($style->strokeDasharray);
 
 
         $phase=0;
